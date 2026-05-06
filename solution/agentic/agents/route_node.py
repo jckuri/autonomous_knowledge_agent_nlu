@@ -8,11 +8,14 @@ from typing import Literal
 
 
 class RouteOutput(BaseModel):
-    # intent: Literal["knowledge", "reservation", "login"]
-    intent: Literal["knowledge", "reserve"]
+    intent: Literal["knowledge", "experience", "open_ticket"]
 
 
 def route_node(state: agent_misc.AgentState):
+    user = state["user"]
+    if user["is_blocked"]: 
+        response = f'The user "{user["full_name"]}" is blocked and cannot do anything. Contact the website admin in order to unblock you.'
+        return {"intent": "end", "messages": [response]}
     user_message = state["messages"][-1].content
     SYSTEM_MESSAGE = """You are a support assistant.
     
@@ -20,7 +23,8 @@ Determine the user's intent.
 
 Valid intents:
 - "knowledge": user is asking a question
-- "reserve": user wants to book or reserve an experience
+- "experience": user wants to book or reserve an experience
+- "open_ticket": admin wants to resolve an open ticket
 
 If unsure, answer "knowledge".
 """
@@ -35,5 +39,8 @@ USER MESSAGE:
 
 
 def route_decision(state: agent_misc.AgentState):
-    if "stage" in state and state["stage"] == "reserve_experience": return "reserve_experience"
+    if "stage" in state and state["stage"] == "experience_reserve": return "experience_reserve"
+    if "stage" in state and state["stage"] == "open_ticket_select": return "open_ticket_select"
+    if "stage" in state and state["stage"] == "open_ticket_resolve": return "open_ticket_resolve"
     return state["intent"]
+    

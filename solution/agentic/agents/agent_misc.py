@@ -9,6 +9,7 @@ class AgentState(TypedDict):
     intent: str
     stage: str
     last_error: str
+    ticket_id: str
 
 from langchain_openai import ChatOpenAI
 from dotenv import load_dotenv
